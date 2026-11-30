@@ -15,7 +15,7 @@ from pathlib import Path
 OWNERS = {'core-distributor-v1', 'oracle-logical-v1', 'oracle-rman-v1',
           'nexus-direct-v1', 'harbor-ops-v1', 'crm-direct-v1',
           'dse-standard-adapter-v1', 'kingdee-nas-v1', 'svn-hotcopy-v2'}
-RECEIPTS = ('complete.json', 'backup-result.json', 'hotcopy-result.json')
+RECEIPTS = ('complete.json', 'backup-result.json', 'hotcopy-result.json', 'pending.json')
 
 
 def member(value):
@@ -27,7 +27,7 @@ def member(value):
     return value
 
 
-def inventory(run, asset, date):
+def inventory(run, asset, date, flat=False):
     if run.is_symlink() or not run.is_dir() or run.name.startswith('.') or '.partial' in run.name:
         raise ValueError('Unpublished or linked run')
     receipts = [n for n in RECEIPTS if (run / n).is_file()]
@@ -41,10 +41,12 @@ def inventory(run, asset, date):
     owner = r.get('owner', r.get('Owner'))
     if owner not in OWNERS or r.get('asset', r.get('Asset')) != asset or r.get('date', r.get('Date')) != date:
         raise ValueError('Unknown owner or identity mismatch')
+    if receipt == 'pending.json' and (owner != 'core-distributor-v1' or r.get('verification') != 'pending_md5'):
+        raise ValueError('Only published size-checked GitLab pending-MD5 receipts supported')
     if str(r.get('status', r.get('Status', ''))).lower() in ('failed', 'error', 'partial', 'running'):
         raise ValueError('Unsuccessful receipt')
     rid = r.get('run', r.get('Run'))
-    if rid is not None and rid != run.name:
+    if rid is not None and (not isinstance(rid, str) or member(rid) != rid or (not flat and rid != run.name)):
         raise ValueError('Run mismatch')
     files, dirs = {}, set()
     if owner == 'svn-hotcopy-v2':
@@ -105,7 +107,7 @@ def cycle(day, asset):
     if day.is_symlink() or not day.is_dir():
         raise ValueError('Linked/non-directory cycle')
     if any((day / n).exists() for n in RECEIPTS):
-        return [inventory(day, asset, day.name)]
+        return [inventory(day, asset, day.name, flat=True)]
     runs = list(day.iterdir())
     if not runs:
         raise ValueError('Empty cycle')

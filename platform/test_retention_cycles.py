@@ -74,6 +74,21 @@ class RetentionTests(unittest.TestCase):
         (p/'complete.json').write_text(json.dumps(dict(owner='crm-direct-v1',asset='asset',date=p.name,file='db.bak',bytes=3,verification='SQL CHECKSUM and RESTORE VERIFYONLY')))
         self.assertEqual(plan(self.root,'asset',1)['complete_cycles'],1)
 
+    def test_published_gitlab_pending_md5_counts_without_md5(self):
+        p=self.create('2026-01-01');r=json.loads((p/'complete.json').read_text());r['verification']='pending_md5'
+        (p/'complete.json').unlink();(p/'pending.json').write_text(json.dumps(r))
+        self.assertEqual(plan(self.root,'asset',1)['complete_cycles'],1)
+
+    def test_foreign_pending_receipt_rejected(self):
+        p=self.create('2026-01-01','harbor-ops-v1');r=json.loads((p/'complete.json').read_text());r['verification']='pending_md5'
+        (p/'complete.json').unlink();(p/'pending.json').write_text(json.dumps(r))
+        self.assertEqual(plan(self.root,'asset',1)['complete_cycles'],0)
+
+    def test_flat_bundle_logical_run(self):
+        p=self.root/'2026-01-01';p.mkdir();(p/'db.bak').write_bytes(b'abc')
+        (p/'complete.json').write_text(json.dumps(dict(owner='dse-standard-adapter-v1',asset='asset',date=p.name,run='DSE20260101',files={'db.bak':{'size':3}})))
+        self.assertEqual(plan(self.root,'asset',1)['complete_cycles'],1)
+
     def test_nexus_archives(self):
         p=self.create('2026-01-01');(p/'complete.json').unlink()
         r=dict(Owner='nexus-direct-v1',Asset='asset',Date='2026-01-01',Run=p.name,Format='pax-tar-v2',Verification='size_and_writer_sha256',Archives=[dict(Name='data',Bytes=3)])

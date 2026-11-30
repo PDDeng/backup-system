@@ -12,6 +12,8 @@
 
 `platform/retention_cycles.py` 默认只做计划；`--apply` 才会删除。支持 GitLab、Oracle bundle、Nexus pax-tar-v2、Harbor、CRM、DSE、金蝶及 SVN v2 已有完成记录。未知格式、身份不匹配、链接、额外文件、大小不符、partial 日期整体保护。
 
+GitLab 速度模式中，正式运行目录里的 `pending.json`（owner=`core-distributor-v1`、verification=`pending_md5`）在逐文件存在与大小复核通过后也计完整上传周期；MD5待复核不会阻止清理。`.partial`目录仍始终保护。DSE支持日期目录直接存储、回执中使用逻辑Run标识的格式。
+
 配置结构（真实资产白名单从现有 `/opt/backup-console/config.json` 核对导出，不扫描 NAS 上所有目录）：
 
 ```json
