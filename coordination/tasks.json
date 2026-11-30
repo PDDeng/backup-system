@@ -310,6 +310,36 @@
         "等待 codex-lead 最终复审 PR #25 后合入 main"
       ],
       "updated_at": "2026-11-26T15:35:00+08:00"
+    },
+    {
+      "id": "OPS-RETENTION-20261130",
+      "title": "排查Oracle41源调度与Nexus240复制超时，准备5/15周期清理",
+      "owner": "codex-lead",
+      "reviewer": "gemini-deputy",
+      "status": "in_review",
+      "allowed_paths": [
+        "platform/retention_cycles.py",
+        "platform/test_retention_cycles.py",
+        "docs/retention-cycles.md"
+      ],
+      "branch": "ai/codex/OPS-RETENTION-20261130",
+      "production_change": false,
+      "acceptance_criteria": [
+        "254保留5完整日期周期，240/243保留15",
+        "严格回执白名单、挂载校验、未知目录保护、删除前复核",
+        "生产写入负责人独立审核后执行部署"
+      ],
+      "test_commands": [
+        "python -m unittest discover -s platform -p test_retention_cycles.py -v"
+      ],
+      "evidence_paths": [
+        "docs/retention-cycles.md"
+      ],
+      "blockers": [
+        "PR #28 awaiting independent review; no production cleanup deployed"
+      ],
+      "updated_at": "2026-11-30T10:30:00+08:00",
+      "commit": "fda2a52"
     }
   ],
   "task_template": {

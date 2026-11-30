@@ -1,5 +1,14 @@
 # 负责人交接记录
 
+## 2026-11-30 Oracle41 调度恢复与 Nexus240 补传
+
+- 人类负责人在接管后明确要求继续排查与备份。Codex 以唯一生产写入协调者执行下列既有脚本调度/数据补传操作；未部署 PR #28 清理代码、未删除生产备份。
+- Oracle41：SYSTEM 一次性任务 `CoreBackup-Oracle41-Preflight-20261130` 成功，退出0、状态 `check_ok`、`NoBackupStarted=true`。预检前保存原状态副本。归档/活动操作/NAS空间检查通过，现有交互式RMAN进程保留。
+- 已新建 `CoreBackup-Oracle41-RMAN`，SYSTEM，每日02:00（下次2026-12-01），忽略重复实例，12小时上限，补跑错过任务。执行现有 `C:\ProgramData\CoreOracleNas41\rman-daily.ps1`；任务XML留存 `rman-daily-task-installed-20261130.xml`。首次手工补跑 `RMAN20261130T141212` 正在 `database_and_archivelogs` 阶段；状态4/267009表示运行中，不能再重复启动。
+- Nexus240：已从243的 `2026-11-30/20261130T030055-f24ee9` 发起限速8MiB/s补传，约41,877,543,884字节。源只读、原partial保留、新建 `.20261130T030055-f24ee9.ops-repair-20261130.partial`。systemd transient unit `core-nexus240-repair-20261130.service`，12小时上限；使用rsync（无delete）复制白名单，sha256sum核对全部归档及原回执后，调用已有无覆盖发布函数。不得重复启动或改名未校验partial。
+- ops留痕 `/var/lib/core-backup-ops/nexus51-repair-20261130/`：文件白名单、SHA256清单和具体操作命令；日志使用 `journalctl -u core-nexus240-repair-20261130.service`。任务启动后观察已写428,976,128字节，仍运行中；尚未声称完成。
+- 下一步：Oracle41源成功后核实既有每小时20分收集任务完成三端发布；Nexus补传结束核实SHA256与正式目录，再对账控制台执行记录。Nexus源端长期两小时超时与partial返回0的代码修复、PR #28清理仍待独立审核，不得自审合并。
+
 每次接管追加一节，不覆盖上一位负责人的结论。日期使用含时区的 ISO 8601。
 
 ## 交接模板
@@ -66,3 +75,13 @@
 - 阻塞和待确认事项：等待 `codex-lead` 复审 PR #25 与 PR #21 修订提交。
 - 下一项任务及验收标准：完成 `GitLab 16/14` Web 可登录隔离恢复、`Oracle 46/41` 在 `10.10.10.251` 的隔离恢复并发布 `oracle46.json`/`oracle41.json`、`Nexus 51` 非工作时段验证及限速跨 NAS 补齐，全部完成后请示人类负责人是否启动 MD5 核验。
 - 接收人复核与确认时间：`gemini-deputy` 于 2026-11-26T15:35:00+08:00 修订并提交 `codex-lead` 复核。
+
+
+## 2026-11-30T10:43:04+08:00 Codex 接任团队管理者
+
+- 授权：人类负责人明确“ai团队你代管管理者”。Codex (`codex-lead`) 接管协调及生产写入协调；Gemini (`gemini-deputy`) 为副负责人及独立审核人，成员标识不改名。
+- 当前主干：`bc95802`。本次仅同步协作状态，没有执行生产修改。
+- 待审交付：PR #28，`ai/codex/OPS-RETENTION-20261130` @ `fda2a52`；Linux19/19测试通过，NAS只读预览完成，未删除生产文件。作者Codex不得自审或合并。
+- 优先队列：Oracle41源每日任务缺失；Nexus51到240两小时复制超时及部分失败返回0；独立审核后落地254保留5完整周期、240/243保留15；保留partial及未知回执。
+- 不可重复操作：未确认运行状态前不重复启动长备份；不在工作时间触发Nexus停服；不直接改名partial为成功。现有生产进程未知，接管不代表允许中断其他成员正在运行的任务。
+- 协作规则：独立目录/分支/路径锁、接口契约、真实证据、独立审核继续有效；手工消息总线不等于自动AI调度器。
