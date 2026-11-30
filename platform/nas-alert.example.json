@@ -6,6 +6,7 @@
   "details_url": "http://192.168.1.212:8100/",
   "failure_threshold": 3,
   "recovery_threshold": 2,
+  "max_notifications_per_run": 2,
   "targets": [
     {"id":"nas243","host":"10.10.11.243","mount":"/mnt/core243","source":"//10.10.11.243/资源备份"},
     {"id":"nas240","host":"192.168.5.240","mount":"/mnt/core240","source":"//192.168.5.240/资源备份"},

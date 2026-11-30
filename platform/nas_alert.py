@@ -155,17 +155,23 @@ def run(c, config_path, deliver=True):
         checks.update(copy_checks(load(c['snapshot']), now, c.get('snapshot_max_age_seconds', 1800)))
     except (OSError, ValueError, KeyError, TypeError):
         checks['collector:snapshot'] = (False, '采集快照不可用，无法确认副本状态')
-    events = []
+    events = []; attempted = 0
     for key, (ok, detail) in checks.items():
         s, event = transition(state['incidents'].get(key, {}), ok, detail, now,
                               c.get('failure_threshold', 3), c.get('recovery_threshold', 2))
         if event:
             message = '【核心备份' + ('异常' if event == 'failure' else '恢复') + '】\n' + detail + '\n时间：' + stamp() + '\n详情：' + c['details_url']
-            sent = send(c['webhook_config'], message) if deliver else False
-            if deliver:
+            should_send = deliver and attempted < c.get('max_notifications_per_run', 2)
+            sent = send(c['webhook_config'], message) if should_send else False
+            if should_send:
+                attempted += 1
                 ack(s, event, sent, now)
-            events.append({'key': key, 'event': event, 'sent': sent, 'detail': detail})
+            events.append({'key': key, 'event': event, 'sent': sent, 'deferred': deliver and not should_send, 'detail': detail})
         state['incidents'][key] = s
+        # Persist each acknowledgement before another network request: a later
+        # timeout must not cause earlier successful messages to be resent.
+        if deliver:
+            save(state_path, state)
     state.update(sampled=stamp(), probes=probes, events=events, delivery_enabled=deliver)
     save(state_path, state)
     with open(Path(c['state_dir']) / 'events.jsonl', 'a', encoding='utf-8') as f:
