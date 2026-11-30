@@ -1,5 +1,14 @@
 # 负责人交接记录
 
+## 2026-11-30 Oracle41 调度恢复与 Nexus240 补传
+
+- 人类负责人在接管后明确要求继续排查与备份。Codex 以唯一生产写入协调者执行下列既有脚本调度/数据补传操作；未部署 PR #28 清理代码、未删除生产备份。
+- Oracle41：SYSTEM 一次性任务 `CoreBackup-Oracle41-Preflight-20261130` 成功，退出0、状态 `check_ok`、`NoBackupStarted=true`。预检前保存原状态副本。归档/活动操作/NAS空间检查通过，现有交互式RMAN进程保留。
+- 已新建 `CoreBackup-Oracle41-RMAN`，SYSTEM，每日02:00（下次2026-12-01），忽略重复实例，12小时上限，补跑错过任务。执行现有 `C:\ProgramData\CoreOracleNas41\rman-daily.ps1`；任务XML留存 `rman-daily-task-installed-20261130.xml`。首次手工补跑 `RMAN20261130T141212` 正在 `database_and_archivelogs` 阶段；状态4/267009表示运行中，不能再重复启动。
+- Nexus240：已从243的 `2026-11-30/20261130T030055-f24ee9` 发起限速8MiB/s补传，约41,877,543,884字节。源只读、原partial保留、新建 `.20261130T030055-f24ee9.ops-repair-20261130.partial`。systemd transient unit `core-nexus240-repair-20261130.service`，12小时上限；使用rsync（无delete）复制白名单，sha256sum核对全部归档及原回执后，调用已有无覆盖发布函数。不得重复启动或改名未校验partial。
+- ops留痕 `/var/lib/core-backup-ops/nexus51-repair-20261130/`：文件白名单、SHA256清单和具体操作命令；日志使用 `journalctl -u core-nexus240-repair-20261130.service`。任务启动后观察已写428,976,128字节，仍运行中；尚未声称完成。
+- 下一步：Oracle41源成功后核实既有每小时20分收集任务完成三端发布；Nexus补传结束核实SHA256与正式目录，再对账控制台执行记录。Nexus源端长期两小时超时与partial返回0的代码修复、PR #28清理仍待独立审核，不得自审合并。
+
 每次接管追加一节，不覆盖上一位负责人的结论。日期使用含时区的 ISO 8601。
 
 ## 交接模板
