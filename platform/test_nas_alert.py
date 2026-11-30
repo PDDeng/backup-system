@@ -1,5 +1,8 @@
 import datetime as dt
 import unittest
+import tempfile
+import json
+from pathlib import Path
 from unittest.mock import patch
 import nas_alert as m
 
@@ -87,6 +90,18 @@ class AlertTests(unittest.TestCase):
             p.return_value.communicate.side_effect=m.subprocess.TimeoutExpired('probe',10)
             r=m.bounded_probe('x',{'id':'nas240'})
             self.assertEqual(r['reason'],'cifs_io_probe_timeout');p.return_value.kill.assert_called_once();p.return_value.wait.assert_not_called()
+
+    def test_run_budget_and_persisted_deduplication(self):
+        with tempfile.TemporaryDirectory() as root:
+            state=Path(root)/'state.json'; snapshot=Path(root)/'snapshot.json'
+            snapshot.write_text(json.dumps({'sampled':dt.datetime.now(dt.timezone.utc).isoformat(),'assets':[]}))
+            state.write_text(json.dumps({'incidents':{'nas:'+str(i):{'failures':2} for i in range(3)}}))
+            c={'state_dir':root,'snapshot':str(snapshot),'webhook_config':'unused','details_url':'http://example.invalid','targets':[{'id':str(i),'host':'host','mount':'/mnt/test'} for i in range(3)]}
+            with patch.object(m,'bounded_probe',return_value={'ok':False,'reason':'unmounted'}),patch.object(m,'send',return_value=True) as send,patch('builtins.print'):
+                r=m.run(c,'unused');self.assertEqual(send.call_count,2)
+                self.assertTrue(r['events'][-1]['deferred'])
+                m.run(c,'unused');self.assertEqual(send.call_count,3)
+                m.run(c,'unused');self.assertEqual(send.call_count,3)
 
 
 if __name__=='__main__':unittest.main()
