@@ -310,6 +310,33 @@
         "等待 codex-lead 最终复审 PR #25 后合入 main"
       ],
       "updated_at": "2026-11-26T15:35:00+08:00"
+    },
+    {
+      "id": "NAS-ALERT-20261130",
+      "title": "NAS health and copy incident webhook monitor",
+      "owner": "codex-lead",
+      "reviewer": "gemini-deputy",
+      "status": "in_review",
+      "allowed_paths": [
+        "platform/nas_alert.py",
+        "platform/test_nas_alert.py",
+        "platform/nas-alert.example.json",
+        "docs/nas-alert.md"
+      ],
+      "branch": "ai/codex/NAS-ALERT-20261130",
+      "production_change": true,
+      "authorization_reference": "Human explicitly requested deployment of missing alerts: 2026-11-30",
+      "acceptance_criteria": [
+        "Three failures alert; two successes recover; deduplication",
+        "Copy failures separate from mount health; no MD5 alert",
+        "No backup, deletion, service restart or remount"
+      ],
+      "test_commands": [
+        "python -m unittest discover -s platform -p test_nas_alert.py -v"
+      ],
+      "evidence_paths": [
+        "docs/nas-alert.md"
+      ]
     }
   ],
   "task_template": {
