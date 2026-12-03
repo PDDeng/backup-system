@@ -24,6 +24,6 @@
 
 协作前先阅读 [AGENTS.md](AGENTS.md) 和 [协作交接](docs/HANDOFF.md)。
 
-多 AI 团队配置及主副负责人接管见 [AI 协作说明](docs/AI协作说明.md) 与 [配置模板](config/ai-team.example.json)。
+多 AI 团队配置及主副负责人接管见 [AI 协作说明](docs/AI协作说明.md) 与 [配置模板](config/ai-team.example.json)；新 AI 同事快速冷启动、标准化对接模板与实战避坑见 [AI 团队快速接入与协作实战指南](docs/AI团队快速接入与协作实战指南.md)。
 
 跨项目复用的架构抽象、避坑经验与落地清单见 [通用备份平台架构与复用指南](docs/通用备份平台架构与复用指南.md)。
